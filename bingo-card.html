@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Creator Bingo</title>
+<style>
+  :root { --bg:#fff8ef; --ink:#1d1b2e; --cell:#fff; --accent:#ff5c7a; --hit:#ffd23f; --line:#1d1b2e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16141f; --ink:#f4f1ff; --cell:#221f33; --line:#f4f1ff; } }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font-family:system-ui,sans-serif; text-align:center; }
+  h1 { margin:8px 0 4px; font-size:clamp(1.6rem,6vw,2.4rem); letter-spacing:.04em; }
+  p { margin:0 0 16px; opacity:.75; }
+  #card { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; max-width:640px; margin:0 auto; }
+  .head { background:var(--accent); color:#fff; font-weight:800; font-size:clamp(1.3rem,6vw,2rem); padding:8px 0; border-radius:8px; }
+  .cell { aspect-ratio:1; background:var(--cell); border:2px solid var(--line); border-radius:8px; padding:4px;
+          display:flex; align-items:center; justify-content:center; font-size:clamp(.6rem,2.4vw,.9rem); line-height:1.2;
+          cursor:pointer; user-select:none; color:inherit; font-family:inherit; }
+  .cell.on { background:var(--hit); color:#1d1b2e; font-weight:700; }
+  .cell.free { font-weight:800; }
+  .cell.win { outline:4px solid var(--accent); }
+  button.ctl { margin:16px 6px 0; padding:10px 18px; border:2px solid var(--line); background:var(--cell); color:var(--ink);
+               border-radius:8px; font-weight:700; cursor:pointer; }
+  #msg { min-height:1.6em; margin-top:12px; font-weight:800; color:var(--accent); }
+  @media print { button.ctl, #msg { display:none; } body { background:#fff; color:#000; } }
+</style>
+</head>
+<body>
+<h1>Content Creator Bingo</h1>
+<p>Tap squares as they happen. Five in a row wins.</p>
+<div id="card"></div>
+<div id="msg"></div>
+<button class="ctl" id="shuffle">New card</button>
+<button class="ctl" onclick="window.print()">Print</button>
+<script>
+const ITEMS = [
+ "Algorithm changed overnight","“Hey guys, welcome back”","Forgot to hit record","Audio is out of sync",
+ "Rendering takes forever","Reel flops, old post goes viral","“Don’t forget to like & subscribe”","Ring light reflected in glasses",
+ "Trending sound used too late","Brand deal email in spam","Thumbnail redone 5 times","Storage full",
+ "Dog/cat/kid walks into frame","Posted at the wrong time","Hook rewritten 10 times","Caption has a typo",
+ "Comment: “first!”","Filmed 40 takes","Lost a follower after posting","Scheduled post failed",
+ "Burnout sets in","Collab promised, never happened","Coffee #4 of the day","Draft folder at 100+",
+ "Copied a trend","Wind ruined the audio","“Link in bio”","Deleted and reposted",
+ "Posted then immediately edited","Analytics refreshed 20 times","Content calendar ignored","Batch-filmed a whole month"
+];
+const card = document.getElementById('card'), msg = document.getElementById('msg');
+let cells = [];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function lines(){
+  const L=[]; for(let i=0;i<5;i++){ L.push([0,1,2,3,4].map(c=>i*5+c)); L.push([0,1,2,3,4].map(r=>r*5+i)); }
+  L.push([0,6,12,18,24]); L.push([4,8,12,16,20]); return L;
+}
+function check(){
+  cells.forEach(c=>c.classList.remove('win'));
+  const won = lines().filter(l=>l.every(i=>cells[i].classList.contains('on')));
+  won.flat().forEach(i=>cells[i].classList.add('win'));
+  msg.textContent = won.length ? "BINGO!" : "";
+}
+function build(){
+  card.innerHTML=''; cells=[];
+  "BINGO".split('').forEach(l=>{const h=document.createElement('div');h.className='head';h.textContent=l;card.appendChild(h);});
+  const picks = shuffle([...ITEMS]).slice(0,24);
+  for(let i=0;i<25;i++){
+    const b=document.createElement('button'); b.className='cell'; b.type='button';
+    if(i===12){ b.textContent='FREE: “Is this thing on?”'; b.classList.add('on','free'); }
+    else { b.textContent=picks.pop(); b.onclick=()=>{b.classList.toggle('on');check();}; }
+    card.appendChild(b); cells.push(b);
+  }
+  msg.textContent='';
+}
+document.getElementById('shuffle').onclick=build;
+build();
+</script>
+</body>
+</html>
